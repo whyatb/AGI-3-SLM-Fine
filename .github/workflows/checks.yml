@@ -1,0 +1,38 @@
+name: Source checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install lightweight test dependencies
+        run: python -m pip install -r requirements-api-tests.txt
+      - name: API, history, and package tests
+        run: python -m pytest -q tests
+      - name: JavaScript context and syntax
+        run: |
+          node --test tests/history_context.test.mjs
+          node --check app/static/app.js
+          node --check app/static/history.js
+          node --check app/static/formatting.js
+      - name: Build and verify source ZIP
+        run: |
+          python scripts/build_package.py
+          $packageVersion = (Get-Content VERSION).Trim()
+          python scripts/build_package.py --verify "dist/ChatEMT-$packageVersion-windows-nvidia.zip"

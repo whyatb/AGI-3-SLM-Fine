@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="ChatEMT, a local research interface for Qwen model conversations.">
+  <title>ChatEMT</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" type="module"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <h1>ChatEMT</h1>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode">
+        <span id="theme-icon" aria-hidden="true">☀</span><span id="theme-label">Light mode</span>
+      </button>
+    </header>
+
+    <aside class="sidebar" aria-label="Conversation controls">
+      <button class="new-chat" id="new-chat" type="button">
+        <span class="plus" aria-hidden="true">+</span><span>NEW CHAT</span>
+      </button>
+      <button class="history-toggle" id="history-toggle" type="button" aria-expanded="false" aria-controls="history-section">Chats</button>
+      <section class="history-section" id="history-section" aria-label="Saved chats">
+        <div class="history-heading"><h2>CHATS</h2><button class="save-chat" id="save-chat" type="button" disabled>Saved</button></div>
+        <div class="chat-list" id="chat-list"></div>
+        <p class="history-empty" id="history-empty">No saved chats yet.</p>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <div class="conversation-scroll" id="conversation-scroll" tabindex="0" aria-label="Conversation">
+        <section class="empty-state" id="empty-state" aria-label="Start a conversation">
+          <div class="empty-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M11 9h26a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H23L9 44V14a5 5 0 0 1 2-5Z"/><path d="M17 20h16M17 27h11"/></svg>
+          </div>
+          <p class="eyebrow">MODEL RESPONSE</p>
+          <h2>A conversation starts here.</h2>
+          <p>Ask about symptoms, an injury, or a health question.<br>Explore possible explanations and when to seek care.</p>
+        </section>
+        <div class="messages" id="messages" aria-live="off"></div>
+      </div>
+
+      <div class="scroll-tools"><button id="jump-to-latest" class="jump-to-latest" type="button" hidden>Jump to latest ↓</button></div>
+      <div class="status-row" role="status" aria-live="polite" aria-atomic="true">
+        <span class="runtime-status" id="runtime-status"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Checking model status…</span></span>
+        <span class="response-timing" id="response-timing"></span>
+      </div>
+      <div class="error-banner" id="error-banner" role="alert" hidden></div>
+
+      <div class="interaction-panel">
+        <form class="composer" id="chat-form">
+          <label for="message-input">Your message</label>
+          <textarea id="message-input" name="message" rows="3" maxlength="12000" placeholder="Type your message…" aria-describedby="composer-hint" autocomplete="off"></textarea>
+          <div class="composer-footer">
+            <span id="composer-hint">Enter to send · Shift + Enter for a new line</span>
+            <div class="composer-actions">
+              <button class="stop-button" id="stop-button" type="button" hidden><span aria-hidden="true">■</span> Stop</button>
+              <button class="send-button" id="send-button" type="submit" aria-label="Send message" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 19 9-19 9 4-9-4-9Zm4 9h15"/></svg>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <fieldset class="model-selector">
+          <legend>Model selector</legend>
+          <label class="model-choice">
+            <input type="radio" name="model" id="baseline-model" value="baseline" checked>
+            <span><strong>QWEN 3.5 BASELINE</strong><small id="baseline-description">Original released model</small></span>
+          </label>
+          <label class="model-choice unavailable">
+            <input type="radio" name="model" value="fine-tuned" disabled>
+            <span><strong>QWEN 3.5 FINE-TUNED</strong><small>Not available yet</small></span>
+          </label>
+        </fieldset>
+      </div>
+      <p class="research-reminder" role="note">Research only · Responses may be inaccurate. Not a diagnosis or a substitute for professional medical care.</p>
+    </main>
+  </div>
+</body>
+</html>

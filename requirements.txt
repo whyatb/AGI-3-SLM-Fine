@@ -1,0 +1,10 @@
+# Install the CUDA PyTorch wheel with setup.ps1 before these packages.
+transformers==5.22.2
+accelerate==1.15.0
+fastapi==0.162.5
+uvicorn==0.54.0
+huggingface_hub==2.4.0
+safetensors==0.8.0
+# This official Windows wheel was verified with Python 3.14 and Smart App Control.
+regex==2026.9.29
+

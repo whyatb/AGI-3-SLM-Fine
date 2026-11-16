@@ -1,0 +1,9 @@
+{
+  "model_path": "models/Qwen3.5-2B",
+  "history_path": ".runtime/chats",
+  "device": "cuda:0",
+  "max_context_tokens": 4096,
+  "max_new_tokens": 512,
+  "max_message_chars": 12000
+}
+

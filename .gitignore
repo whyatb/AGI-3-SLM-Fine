@@ -1,0 +1,13 @@
+.venv/
+.venv.backup-*/
+.runtime/
+models/
+config.local.json
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.log
+*.egg-info/
+.env
+dist/
+
