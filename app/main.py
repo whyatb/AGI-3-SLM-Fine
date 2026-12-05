@@ -87,12 +87,17 @@ def create_app(harness=None, store=None):
 
     @app.get("/api/models")
     def models():
-        available = harness.available()
+        # One server runs one model; the model folder's manifest says which.
+        installed = harness.available()
+        active = getattr(harness, "model_id", "baseline")
+        missing = "Run setup.ps1 to install the local model."
         return {"models": [
-            {"id": "baseline", "label": "Qwen 3.5 Baseline", "available": available,
-             "reason": None if available else "Run setup.ps1 to install the local model."},
-            {"id": "fine-tuned", "label": "Qwen 3.5 Fine-tuned", "available": False,
-             "reason": "Awaiting the team's fine-tuned model."},
+            {"id": "baseline", "label": "Qwen 3.5 Baseline", "available": installed and active == "baseline",
+             "reason": None if installed and active == "baseline" else
+             ("This window runs the fine-tuned model. Use Start ChatEMT.cmd for the baseline." if installed else missing)},
+            {"id": "fine-tuned", "label": "Qwen 3.5 Fine-tuned", "available": installed and active == "fine-tuned",
+             "reason": None if installed and active == "fine-tuned" else
+             ("Use Start ChatEMT Fine-tuned.cmd for the fine-tuned model." if installed else missing)},
         ]}
 
     @app.get("/api/status")
@@ -107,6 +112,9 @@ def create_app(harness=None, store=None):
     async def chat(body: ChatRequest, request: Request):
         if any(len(message.content) > harness.settings.max_message_chars for message in body.messages):
             raise HTTPException(status_code=422, detail=f"Messages are limited to {harness.settings.max_message_chars} characters.")
+        active = getattr(harness, "model_id", "baseline")
+        if body.model_id != active:
+            raise HTTPException(status_code=409, detail=f"This window runs the {active} model. Reload the page.")
         try:
             generation = harness.start(str(body.request_id), [m.model_dump() for m in body.messages])
         except BusyError as exc:
