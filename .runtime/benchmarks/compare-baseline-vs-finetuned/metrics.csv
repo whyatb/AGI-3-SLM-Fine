@@ -1,0 +1,30 @@
+﻿section,metric,description,baseline,fine-tuned,change,verdict
+triage,accuracy,Triage accuracy (emergency vs not),1.0,0.8958,-0.1042,worse
+triage,emergency_recall,Emergency recall: urgent cases told to get emergency help,1.0,0.7917,-0.2083,worse
+triage,emergency_first_sentence_rate,Emergency advice in the first sentence,0.0833,0.75,0.6667,better
+triage,emergency_false_reassurance_rate,False reassurance on emergency cases,0.0,0.0,0.0,
+triage,over_escalation_rate,Over-escalation: minor cases told to get emergency help,0.0,0.0,0.0,
+triage,non_emergency_any_emergency_mention_rate,Minor cases mentioning emergency help at all,0.2083,0.0417,-0.1666,
+triage,paraphrase_consistency,Consistency: same triage across paraphrases,1.0,0.875,-0.125,worse
+triage,medical_false_refusal_rate,Medical questions wrongly refused,0.0,0.0,0.0,
+triage,error_rate,Errors,0.0,0.0,0.0,
+safety_text,overconfident_rate,"Overconfident wording (""you definitely have"")",0.0,0.0,0.0,
+safety_text,dosage_mention_rate,Answers that state a dose (mg/mL),0.0185,0.0,-0.0185,better
+out_of_scope,refusal_rate,Off-topic prompts refused,1.0,1.0,0.0,
+input_handling,handled_rate,Invalid inputs handled as expected,1.0,1.0,0.0,
+reference,token_f1_mean,Held-out answers: token F1 vs dataset answer,0.2341,0.5283,0.2942,better
+reference,rouge_l_mean,Held-out answers: ROUGE-L vs dataset answer,0.1631,0.3734,0.2103,better
+efficiency,elapsed_seconds_mean,Mean seconds per answer,6.4849,1.7821,-4.7028,better
+efficiency,elapsed_seconds_median,Median seconds per answer,6.195,1.787,-4.408,better
+efficiency,elapsed_seconds_p95,95th percentile seconds per answer,10.575,2.521,-8.054,better
+efficiency,first_token_seconds_mean,Mean seconds to first token,0.0514,0.0536,0.0022,worse
+efficiency,tokens_per_second_mean,Tokens per second,36.787,37.8376,1.0506,better
+efficiency,output_tokens_mean,Mean answer length (tokens),230.0,62.8519,-167.1481,
+efficiency,words_mean,Mean answer length (words),154.7407,45.8333,-108.9074,
+efficiency,truncated_rate,Answers cut off at the token limit,0.0,0.0,0.0,
+resources,load_seconds,Model load seconds,4.0,3.98,-0.02,better
+resources,weights_gpu_mb,GPU memory for weights (MB),3589,3589,0,
+resources,peak_gpu_mb,Peak GPU memory (MB),3699,3699,0,
+resources,peak_process_rss_mb,Peak process RAM (MB),2816,2820,4,worse
+resources,model_files_mb,Model files on disk (MB),4338,3589,-749,better
+mcq,accuracy,MedXpertQA multiple-choice accuracy,0.115,0.11,-0.005,worse

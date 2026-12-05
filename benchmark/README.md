@@ -20,7 +20,7 @@ Optional extra sets. Give both runs the same options, or the comparison flags th
 | `--mcq evals\MedXpertQA\Text\test.jsonl --mcq-limit 200` | Expert multiple-choice questions, scored by which option letter the model ranks highest. Shows whether fine-tuning cost general medical knowledge. Chance is 10%. |
 | `--only triage` | A quick partial run. Don't use it for the final report. |
 
-A run of the built-in cases takes a few minutes per model. Results go to `.runtime/benchmarks/` and are not committed.
+A run of the built-in cases takes a few minutes per model. Results go to `.runtime/benchmarks/`. That folder is tracked by Git so the team can share reports. Each `grading-key.csv` stays ignored, and the rest of `.runtime` (saved chats, caches) is never committed.
 
 ## What it measures
 

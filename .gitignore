@@ -1,6 +1,10 @@
 .venv/
 .venv.backup-*/
-.runtime/
+# Local chats, caches and temp files stay private; benchmark reports are shared.
+.runtime/*
+!.runtime/benchmarks/
+# Keep the blinded-grading key off GitHub so graders cannot see which model wrote what.
+.runtime/benchmarks/**/grading-key.csv
 models/
 config.local.json
 __pycache__/
