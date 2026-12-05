@@ -22,7 +22,7 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     request_id: UUID
-    model_id: Literal["baseline"] = "baseline"
+    model_id: Literal["baseline", "fine-tuned"] = "baseline"
     messages: list[Message] = Field(min_length=1, max_length=80)
 
     @model_validator(mode="after")
@@ -55,6 +55,7 @@ class SavedMessage(BaseModel):
     scope_prompt_version: str | None = Field(default=None, max_length=80)
     scope: Literal["medical", "other"] | None = None
     response_source: Literal["model", "scope_filter"] | None = None
+    model_id: Literal["baseline", "fine-tuned"] | None = None
 
     @model_validator(mode="after")
     def check_message(self):

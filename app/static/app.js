@@ -6,6 +6,9 @@ let currentChat = { id: crypto.randomUUID(), messages: [] };
 let activeRequest = null;
 let connected = false;
 let modelAvailable = false;
+let activeModelId = "baseline"; // the one model this server runs, from /api/models
+const MODEL_LABELS = { baseline: "QWEN 3.5 · BASELINE", "fine-tuned": "QWEN 3.5 · FINE-TUNED" };
+const MODEL_DESCRIPTIONS = { baseline: "Original released model", "fine-tuned": "LoRA fine-tuned for ChatEMT" };
 let serverBusy = false;
 let loadingChat = false;
 let statusRequestPending = false;
@@ -23,7 +26,7 @@ const elements = {
   empty: document.getElementById("empty-state"), scroll: document.getElementById("conversation-scroll"),
   status: document.getElementById("runtime-status"), statusText: document.getElementById("status-text"),
   error: document.getElementById("error-banner"), timing: document.getElementById("response-timing"),
-  baselineDescription: document.getElementById("baseline-description"), jump: document.getElementById("jump-to-latest"),
+  jump: document.getElementById("jump-to-latest"),
   theme: document.getElementById("theme-toggle"), themeIcon: document.getElementById("theme-icon"),
   themeLabel: document.getElementById("theme-label"), sidebar: document.querySelector(".sidebar"),
   historyToggle: document.getElementById("history-toggle"), list: document.getElementById("chat-list"),
@@ -127,7 +130,8 @@ function appendMessage(message) {
   heading.className = "message-heading";
   const label = document.createElement("span");
   label.className = "message-label";
-  label.textContent = message.role === "user" ? "YOU" : "QWEN 3.5 · BASELINE";
+  // Answers saved before model_id was recorded came from the baseline.
+  label.textContent = message.role === "user" ? "YOU" : MODEL_LABELS[message.model_id] || MODEL_LABELS.baseline;
   const remove = document.createElement("button");
   remove.type = "button";
   remove.className = "message-delete";
@@ -272,10 +276,18 @@ async function deleteChat(id, title) {
 async function loadModels() {
   lastModelsCheck = Date.now();
   const data = await getJson("/api/models");
-  const baseline = data.models.find(model => model.id === "baseline");
-  modelAvailable = Boolean(baseline?.available);
-  elements.baselineDescription.textContent = modelAvailable ? "Original released model" : "Model unavailable";
-  if (!modelAvailable) showError(baseline?.reason || "The local baseline model is not installed.");
+  const active = data.models.find(model => model.available);
+  modelAvailable = Boolean(active);
+  activeModelId = active ? active.id : "baseline";
+  for (const input of document.querySelectorAll('input[name="model"]')) {
+    const entry = data.models.find(model => model.id === input.value);
+    input.checked = input.value === activeModelId;
+    input.disabled = !entry?.available;
+    input.closest(".model-choice")?.classList.toggle("unavailable", !entry?.available);
+    const description = document.getElementById(`${input.value}-description`);
+    if (description) description.textContent = entry?.available ? MODEL_DESCRIPTIONS[input.value] : entry?.reason || "Not available";
+  }
+  if (!modelAvailable) showError(data.models.find(model => model.id === "baseline")?.reason || "The local model is not installed.");
 }
 async function refreshStatus() {
   if (statusRequestPending) return;
@@ -377,7 +389,7 @@ async function submitMessage(event) {
   const chat = currentChat;
   const context = modelContext(chat.messages);
   const question = { id: crypto.randomUUID(), role: "user", content: prompt, status: "complete", reply_to: null };
-  const answer = { id: crypto.randomUUID(), role: "assistant", content: "", status: "pending", reply_to: question.id, elapsed_seconds: null, finish_reason: null };
+  const answer = { id: crypto.randomUUID(), role: "assistant", content: "", status: "pending", reply_to: question.id, elapsed_seconds: null, finish_reason: null, model_id: activeModelId };
   chat.messages.push(question, answer);
   const request = { id: crypto.randomUUID(), chat, question, answer, cancelRequested: false, completed: false, started: false };
   activeRequest = request;
@@ -401,7 +413,7 @@ async function submitMessage(event) {
       request.started = true;
       const response = await fetch("/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ request_id: request.id, model_id: "baseline", messages: [...context, { role: "user", content: prompt }] }),
+        body: JSON.stringify({ request_id: request.id, model_id: activeModelId, messages: [...context, { role: "user", content: prompt }] }),
       });
       if (!response.ok) {
         let body;

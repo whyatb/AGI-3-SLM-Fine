@@ -149,3 +149,25 @@ def test_uninstalled_baseline_and_future_model_are_not_advertised_as_available(a
     models = client.get("/api/models").json()["models"]
     assert {model["id"]: model["available"] for model in models} == {"baseline": False, "fine-tuned": False}
     assert all(model["reason"] for model in models)
+
+
+def test_fine_tuned_server_advertises_only_the_fine_tuned_model_and_rejects_baseline_requests(api):
+    client, harness = api
+    harness.model_id = "fine-tuned"
+    models = client.get("/api/models").json()["models"]
+    assert {model["id"]: model["available"] for model in models} == {"baseline": False, "fine-tuned": True}
+    assert client.post("/api/chat", json=chat_payload()).status_code == 409
+    assert harness.requests == []
+    payload = chat_payload()
+    payload["model_id"] = "fine-tuned"
+    assert client.post("/api/chat", json=payload).status_code == 200
+
+
+def test_harness_reads_fine_tuned_flag_from_model_manifest(tmp_path):
+    from app.model_harness import ModelHarness
+    harness = ModelHarness(replace(Settings(), model_path=tmp_path))
+    assert harness.model_id == "baseline"
+    (tmp_path / "chatemt-model.json").write_text(json.dumps({"project_fine_tuned": False}), encoding="utf-8")
+    assert harness.model_id == "baseline"
+    (tmp_path / "chatemt-model.json").write_text(json.dumps({"project_fine_tuned": True}), encoding="utf-8")
+    assert harness.model_id == "fine-tuned"

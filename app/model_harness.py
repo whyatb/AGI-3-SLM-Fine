@@ -47,6 +47,16 @@ class ModelHarness:
         self._revision = "local-unrecorded"
         self._load_seconds = None
 
+    @property
+    def model_id(self):
+        """'fine-tuned' when the model folder's manifest says the project fine-tuned it."""
+        manifest = self.settings.model_path / "chatemt-model.json"
+        try:
+            fine_tuned = json.loads(manifest.read_text(encoding="utf-8")).get("project_fine_tuned")
+        except (OSError, ValueError):
+            fine_tuned = False
+        return "fine-tuned" if fine_tuned else "baseline"
+
     def available(self):
         path = self.settings.model_path
         return (path / "config.json").is_file() and any(path.glob("*.safetensors"))
@@ -60,7 +70,7 @@ class ModelHarness:
             return {
                 "state": state,
                 "detail": detail,
-                "model_id": "baseline",
+                "model_id": self.model_id,
                 "device": self.settings.device,
                 "loaded": self._model is not None,
                 "active_request_id": self._active.request_id if self._active else None,
@@ -146,7 +156,7 @@ class ModelHarness:
         scope_other_probability = None
         response_source = "model"
         terminal_event = None
-        generation.events.put({"type": "start", "request_id": generation.request_id, "model_id": "baseline"})
+        generation.events.put({"type": "start", "request_id": generation.request_id, "model_id": self.model_id})
         try:
             if not generation.cancel.is_set():
                 self._load()
@@ -255,7 +265,7 @@ class ModelHarness:
             terminal_event = {
                 "type": "complete",
                 "request_id": generation.request_id,
-                "model_id": "baseline",
+                "model_id": self.model_id,
                 "text": "".join(text_parts),
                 "stopped": generation.cancel.is_set(),
                 "finish_reason": "cancelled" if generation.cancel.is_set() else ("length" if output_tokens >= self.settings.max_new_tokens else "stop"),
