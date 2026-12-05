@@ -23,6 +23,8 @@ SOURCE_FILES = (
     "scripts/download_model.py", "scripts/check_install.py", "scripts/build_package.py",
     "scripts/python_runtime.py", "scripts/python_detection.ps1",
     "scripts/model_smoke_test.py", "scripts/scope_smoke_test.py", "scripts/offline_verification_server.py",
+    "scripts/run_benchmark.py", "scripts/compare_benchmarks.py",
+    "benchmark/__init__.py", "benchmark/scoring.py", "benchmark/cases.json", "benchmark/README.md", "tests/test_benchmark.py",
     "docs/CODE_WALKTHROUGH.md", "docs/GITHUB_SETUP.md",
     "tests/__init__.py", "tests/test_api.py", "tests/test_chat_history.py",
     "tests/test_package.py", "tests/test_python_runtime.py", "tests/test_scope.py", "tests/scope_cases.json", "tests/history_context.test.mjs",

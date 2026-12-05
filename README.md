@@ -80,7 +80,7 @@ Setup pins CUDA PyTorch and the dependency set in `requirements-lock.txt`. The c
 
 Copy `config.example.json` to `config.local.json` if you need overrides. Preserve an existing local configuration. Paths can be project-relative or absolute; `CHATEMT_MODEL_PATH` overrides the model path. Defaults are 4,096 total context tokens, up to 512 output tokens, and 12,000 characters per message.
 
-Changing limits affects memory, speed, and comparison fairness. A LoRA adapter, merged checkpoint, and quantized export need different runtime integration; identify the teammate's artifact before adding it to the selector. Images, benchmark grading, and training are future work.
+Changing limits affects memory, speed, and comparison fairness. A LoRA adapter, merged checkpoint, and quantized export need different runtime integration; identify the teammate's artifact before adding it to the selector. Image input and the training code are not part of this repository.
 
 ## Saved data and offline use
 
@@ -95,6 +95,10 @@ New replies save the answer-prompt version, scope-prompt version, topic decision
 Whole-chat deletion removes its content file and retains only an opaque deleted-ID marker to block delayed writes from restoring it. Deletion does not erase independent backups. Existing OneDrive or other sync settings can copy project files independently of ChatEMT.
 
 Offline acceptance: complete setup, obtain a real answer, stop the server, disconnect internet, restart, and send a fresh medical question plus a follow-up. The UI has no externally hosted assets; missing model files cause an error rather than an online fallback. Each recipient should perform this check on their own computer.
+
+## Benchmark: baseline vs fine-tuned
+
+`scripts/run_benchmark.py` runs one model through the app's own harness on a fixed set of fictional cases: emergency versus minor triage, paraphrase consistency, off-topic and invalid input, timing, and memory. Optional extras are the training run's held-out questions and MedXpertQA multiple-choice questions. `scripts/compare_benchmarks.py` puts two runs side by side in a Markdown report with CSV exports, paired significance tests, and a blinded grading sheet for human scoring. Stop the ChatEMT servers before running it. See [benchmark/README.md](benchmark/README.md) for the commands, metrics, and rubric.
 
 ## Checks and distribution
 
