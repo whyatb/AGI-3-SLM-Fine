@@ -46,7 +46,7 @@
   .person b { display: block; font-size: 16px; }
   .person span { font-size: 14px; color: var(--muted); }
 
-  .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .big { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--radius); text-decoration: none; background: var(--panel); border: 1px solid var(--line); transition: background .15s, border-color .15s; }
   .big:hover, .big:focus-visible { background: var(--panel-2); border-color: var(--accent); }
   .big.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -65,7 +65,8 @@
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-  footer .wrap { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 8px 0; }
+  footer .notes { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 
   @media (max-width: 860px) {
     .team { grid-template-columns: repeat(2, 1fr); }
@@ -119,7 +120,11 @@
       </a>
       <a class="big" href="https://github.com/whyatb/AGI-3-SLM-Fine" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
-        <div><b>GitHub Repository</b><span>Source code, setup and benchmark</span></div>
+        <div><b>GitHub Repository</b><span>Source code and benchmark</span></div>
+      </a>
+      <a class="big" href="https://huggingface.co/whyatb/Qwen3.5-2B-ChatEMT-LoRA" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>
+        <div><b>Fine-tuned Model</b><span>Weights on Hugging Face</span></div>
       </a>
     </div>
   </section>
@@ -140,7 +145,10 @@
 <footer>
   <div class="wrap">
     <span>AGI-03 · SLM Fine Tuning · CS 4850 Fall 2026</span>
-    <span>Educational project. ChatEMT does not give medical advice; in an emergency, call 911.</span>
+    <div class="notes">
+      <span>Educational project. ChatEMT does not give medical advice; in an emergency, call 911.</span>
+      <span>AI disclosure: this webpage was made with the help of AI (Claude).</span>
+    </div>
   </div>
 </footer>
 
